@@ -1,8 +1,4 @@
-# ==============================================================================
-# Zentora AI — Git Ignore Rules
-# ==============================================================================
-
-# Node / Frontend
+﻿# Node and frontend dependencies and build artifacts
 node_modules/
 dist/
 dist-ssr/
@@ -13,7 +9,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Python / Backend
+# Python virtual environments and bytecode caches
 venv/
 .venv/
 env/
@@ -34,33 +30,38 @@ sdist/
 *.egg
 .pytest_cache/
 
-# Databases & Vector Stores
+# Local databases, uploads, and vector store data
 *.db
 *.sqlite
 *.sqlite3
 chroma_db/
 vector_db/
+uploads/
 BACKEND/chroma_db/
 BACKEND/vector_db/
 BACKEND/uploads/
 
-# Environment variables & secrets
+# Environment variables and secret files
 .env
 .env.*
 !.env.example
+BACKEND/.env
+FRONTEND/.env
+!BACKEND/.env.example
+!FRONTEND/.env.example
 
-# OS Generated
+# Operating system metadata files
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# IDE & Editors
+# Editor and IDE workspace folders
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Temporary Archives & Root Audit Dumps
+# Backup archives and temporary files
 *.zip
 *.tar.gz
 *.bak
@@ -71,4 +72,5 @@ BACKEND/BACKUPS/
 *SAFETY-*/
 *.txt
 !requirements.txt
+!BACKEND/requirements.txt
 TASKS.md

@@ -1,151 +1,170 @@
 # Zentora AI
 
-> **Intelligent AI Workspace — Powered by ROOP**
+Full-stack cognitive workspace combining a FastAPI backend, local and cloud language model routing, retrieval-augmented generation (RAG), deterministic mathematical evaluation, and a React 19 interface with WebGL2 shaders and voice dictation.
 
-Zentora AI is a full-stack, enterprise-grade AI assistant and cognitive workspace designed for deep reasoning, real-time multi-format document intelligence (RAG), deterministic mathematical computation, and persistent cross-session memory.
+Designed and maintained by **ROOP**.
 
-The system pairs a high-performance **Python FastAPI** backend with a responsive **React 19** frontend featuring custom **WebGL2** neural fiber shaders, smooth **Framer Motion** physics, and a cosmic dark glassmorphic design system.
+## System Workflow
 
----
+Every user action follows a strict authenticated pipeline from the browser to storage and inference:
 
-## Architecture Overview
-
+```mermaid
+flowchart LR
+    UI["React 19 + Vite UI"] -->|HTTPS + Bearer JWT| API["FastAPI Router Layer"]
+    API -->|Token & Owner Check| Auth["Core Security & Dependencies"]
+    Auth -->|User Record| DB["SQLite / SQLAlchemy"]
+    API -->|/api/upload| Doc["DocumentProcessor + ChromaDB"]
+    API -->|/api/chat| Orch["AgentManager & Orchestrator"]
+    Orch -->|Tools / SymPy| Tools["Calculator & Datetime Tools"]
+    Orch -->|Document Query| Doc
+    Orch -->|Generation| LLM["Ollama / Gemini / OpenAI / Groq / Claude"]
 ```
-zentora-ai/
-├── FRONTEND/                  # React 19 + Vite Application
+
+### Request Lifecycle
+
+1. **Authentication & Session Bootstrap:** Users register at `POST /api/auth/signup` (creating an isolated `User`, `Profile`, and `Settings` row in one transaction) and authenticate at `POST /api/auth/login` to receive a signed HS256 JWT (`access_token`).
+2. **Per-User Access Enforcement:** Protected endpoints validate the bearer token via `get_current_user` and verify resource ownership (`verify_resource_owner`) before reading or mutating chats, history, uploaded files, profiles, or settings.
+3. **Document Ingestion (RAG):** Files uploaded from the workspace (`POST /api/upload/?user_id=...`) are stored with UUID filenames, parsed into text (`PyMuPDF` for `.pdf`, `python-docx` for `.docx`, UTF-8 read for `.txt`), chunked, and indexed into ChromaDB scoped by `user_id`.
+4. **Query Routing & Response:** Chat messages (`POST /api/chat/`) pass through tool checks, deterministic math evaluation (`SymPy`), optional ChromaDB document context retrieval, and the configured model provider (`Ollama` by default, or cloud APIs), then persist to the `chats` table and refresh the recent conversation sidebar.
+5. **Voice Input:** Browser speech recognition (`SpeechRecognition` / `webkitSpeechRecognition`) converts spoken input directly into the chat composer without leaving the workspace.
+
+## Project Structure
+
+```text
+Zentora-AI/
+├── BACKEND/
+│   ├── app/
+│   │   ├── admin/                  # Admin dashboard and user management endpoints
+│   │   ├── ai/
+│   │   │   ├── agents/             # Request orchestration and prompt assembly
+│   │   │   ├── math/               # Deterministic SymPy expression solver
+│   │   │   ├── memory/             # Recent conversation context loader
+│   │   │   ├── orchestrator/       # Route classification (math, document, general)
+│   │   │   ├── providers/          # Ollama, Gemini, OpenAI, Groq, Claude adapters
+│   │   │   ├── rag/                # Document parsing, chunking, embeddings, ChromaDB
+│   │   │   └── tools/              # Calculator and date/time utilities
+│   │   ├── api/                    # REST routers (auth, chat, history, profile, settings, upload, admin)
+│   │   ├── core/                   # Environment validation, bcrypt/JWT helpers, owner checks
+│   │   ├── database/               # SQLAlchemy engine, session lifecycle, schema setup
+│   │   ├── models/                 # ORM models (User, Profile, Settings, Chat, History, UploadedFile)
+│   │   ├── repositories/           # Database query layer
+│   │   ├── schemas/                # Pydantic v2 request/response validation schemas
+│   │   ├── services/               # Domain business logic
+│   │   └── main.py                 # FastAPI app, startup config checks, CORS middleware
+│   ├── tests/                      # Automated unit and API isolation tests
+│   ├── .env.example                # Backend environment template
+│   └── requirements.txt            # Pinned Python dependencies
+├── FRONTEND/
 │   ├── src/
-│   │   ├── components/        # WebGL2 backgrounds, Chat UI, Navigation
-│   │   ├── context/           # AuthContext & ChatContext state machines
-│   │   ├── hooks/             # useAuth, useChat custom hooks
-│   │   ├── pages/             # Landing, Login, Signup, Chat, History, Settings
-│   │   └── services/          # Axios interceptors, REST API client, LocalStorage
-│   └── vite.config.js         # Optimized Vite bundler configuration
-│
-└── BACKEND/                   # Python FastAPI Asynchronous Core
-    └── app/
-        ├── admin/             # System administration & observability
-        ├── ai/                # RAG pipeline, LLM providers (Ollama, Gemini, Claude)
-        ├── api/               # REST routers (auth, chat, upload, settings, profile)
-        ├── core/              # Security, JWT tokens, configuration validation
-        ├── database/          # SQLite / SQLAlchemy models and initialization
-        ├── repositories/      # Data access layer
-        └── main.py            # Application lifespan & CORS middleware
+│   │   ├── components/
+│   │   │   ├── backgrounds/        # Custom WebGL2 GLSL neural fiber shader canvas
+│   │   │   └── chat/               # Sidebar with live search, ChatWindow, ChatInput (mic + upload)
+│   │   ├── context/                # AuthContext and ChatContext state management
+│   │   ├── hooks/                  # useAuth, useChat, useTheme
+│   │   ├── pages/                  # Landing, Login, Signup, Chat, History, Settings
+│   │   └── services/               # Axios API client, JWT interceptors, chat/upload services
+│   ├── .env.example                # Frontend environment template
+│   └── package.json                # React 19 + Vite 8 configuration
+├── docs/                           # Architecture, PRD, security, and test documentation
+├── screenshots/                    # Interface reference captures
+└── .gitignore                      # Blocks .env files, local DBs, uploads, caches, and builds
 ```
-
----
-
-## Core Capabilities
-
-- **Autonomous Intelligence:** Low-latency conversational processing with dynamic context window scaling.
-- **Enterprise Document Intelligence (RAG):** Multimodal document ingestion (`.pdf`, `.docx`, `.txt`, `.csv`), semantic chunking, and high-density vector search with source citations.
-- **Symbolic Math & Logic:** Dedicated computation orchestrator designed to handle calculus, algebra, and statistics without hallucinatory drift.
-- **Persistent Neural Memory:** Stateful dialogue retention that maintains context, user preferences, and analytical state across sessions.
-- **Custom WebGL2 Shaders:** Hardware-accelerated procedural background simulation featuring bloom passes, depth-of-field bokeh, and physics-based cursor interactions.
-
----
 
 ## Technology Stack
 
-### Frontend
-- **Framework:** React 19 with Vite 8
-- **Styling:** Tailwind CSS with CSS Variables
-- **Motion & Physics:** Framer Motion
-- **Graphics:** Raw WebGL2 Canvas Shader Pipeline (GLSL 300 es) & Three.js
-- **Icons:** Lucide React & React Icons
-- **HTTP Client:** Axios with JWT Bearer Interceptors
+| Layer | Technologies |
+| :--- | :--- |
+| Frontend Core | React 19, Vite 8, React Router 7, Tailwind CSS 4 |
+| Motion & Graphics | Framer Motion, Custom WebGL2 GLSL 300 es Shaders, Three.js |
+| UI & Networking | Lucide React, Axios (Bearer JWT interceptors), Web Speech API |
+| Backend API | Python 3.13, FastAPI, Uvicorn, Pydantic v2 (`pydantic-settings`) |
+| Persistence & Vector DB | SQLAlchemy 2.0, SQLite, ChromaDB, Sentence-Transformers |
+| Security | `bcrypt` (12 rounds), `python-jose` (HS256 JWT), strict startup config validation |
+| Inference & Computation | Ollama (`phi3`), Gemini, OpenAI, Groq, Claude, SymPy, PyMuPDF, `python-docx` |
 
-### Backend
-- **Framework:** FastAPI (Python 3.13)
-- **Server:** Uvicorn ASGI
-- **Data Persistence:** SQLite + SQLAlchemy ORM
-- **Vector Embeddings:** ChromaDB / Vector Store
-- **Security:** PyJWT, Passlib (Argon2 / BCrypt), OAuth2 Bearer Tokens
-- **AI Integrations:** Modular Provider Factory (Ollama local inference, Google Gemini, OpenAI, Anthropic Claude)
+## Security Controls
 
----
+- **Startup Environment Validation:** `Settings.validate_runtime_config()` refuses to start if `JWT_SECRET_KEY` is shorter than 32 characters, uses placeholder values, sets `JWT_ALGORITHM` away from `HS256`, or configures wildcard (`*`) CORS origins.
+- **Credential Hygiene:** Passwords are validated (8–72 UTF-8 bytes), hashed with per-password random salts via `bcrypt`, and never returned in API responses (`UserResponse`).
+- **Per-User Data Isolation:** Every user-scoped route (`/api/chat`, `/api/history`, `/api/profile`, `/api/settings`, `/api/upload`) requires a valid JWT (`get_current_user`) and verifies ownership (`verify_resource_owner`), blocking cross-account reads and deletions with HTTP `403`.
+- **Repository Hygiene:** `.gitignore` excludes `.env`, `*.db`, `uploads/`, `chroma_db/`, `vector_db/`, `venv/`, `node_modules/`, and build artifacts.
 
-## Getting Started
+## Local Setup
 
 ### Prerequisites
-- **Node.js:** v18.0.0 or higher
-- **Python:** v3.11, v3.12, or v3.13
-- **Git**
 
----
+- Python 3.11–3.13
+- Node.js 18+
+- Ollama running locally on port `11434` (with `phi3` pulled) if using `AI_PROVIDER=ollama`
 
-### 1. Backend Setup
+### 1. Environment Configuration
 
-Open a terminal and navigate to the `BACKEND` directory:
+Copy the environment templates and set a strong `JWT_SECRET_KEY` (32+ random characters) in `BACKEND/.env`:
 
 ```powershell
-cd BACKEND
-
-# 1. Activate the Python virtual environment
-.\venv\Scripts\Activate.ps1
-
-# 2. Verify dependencies (if installing fresh: pip install -r requirements.txt)
-pip install -r requirements.txt
-
-# 3. Configure environment variables (.env)
-# Ensure JWT_SECRET_KEY and AI_PROVIDER are set
-cp .env.example .env
-
-# 4. Start the FastAPI development server
-uvicorn app.main:app --reload --port 8000
+Copy-Item "BACKEND\.env.example" "BACKEND\.env"
+Copy-Item "FRONTEND\.env.example" "FRONTEND\.env"
 ```
 
-The API service will start on **`http://127.0.0.1:8000`**.  
-Verify health status at: `http://127.0.0.1:8000/health`  
-Interactive OpenAPI documentation is available at: `http://127.0.0.1:8000/docs`
+### 2. Backend Setup and Launch
 
----
-
-### 2. Frontend Setup
-
-Open a second terminal and navigate to the `FRONTEND` directory:
+From the project root (`Zentora-AI`):
 
 ```powershell
-cd FRONTEND
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r BACKEND\requirements.txt
+Set-Location BACKEND
+..\venv\Scripts\uvicorn.exe app.main:app --reload
+```
 
-# 1. Install dependencies
+- API base URL: `http://127.0.0.1:8000`
+- Health check: `http://127.0.0.1:8000/health`
+- Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`
+
+### 3. Frontend Setup and Launch
+
+In a second terminal:
+
+```powershell
+Set-Location FRONTEND
 npm install
-
-# 2. Start the Vite development server
 npm run dev
 ```
 
-The frontend application will be accessible at **`http://localhost:5173`**.
+- Web app URL: `http://localhost:5173`
+- Production bundle command: `npm run build` (outputs to `FRONTEND/dist/`)
 
----
+## Running Tests
 
-## API Endpoints Reference
-
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :---: |
-| `POST` | `/api/auth/signup` | Register a new user account | No |
-| `POST` | `/api/auth/login` | Authenticate user & return JWT token | No |
-| `POST` | `/api/chat/` | Submit prompt to AI assistant / RAG pipeline | Yes |
-| `GET` | `/api/chat/history/{user_id}` | Retrieve persistent conversation archives | Yes |
-| `DELETE` | `/api/chat/{chat_id}` | Delete conversation record | Yes |
-| `POST` | `/api/upload/` | Ingest document into vector embedding store | Yes |
-| `GET` | `/api/settings/{user_id}` | Fetch user workspace preferences | Yes |
-| `PUT` | `/api/settings/{user_id}` | Update workspace preferences (theme, language) | Yes |
-
----
-
-## Production Build
-
-To compile and optimize the frontend for production deployment:
+Run the authentication, startup configuration validation, and per-user data isolation tests from `BACKEND`:
 
 ```powershell
-cd FRONTEND
-npm run build
+Set-Location BACKEND
+..\venv\Scripts\python.exe -m unittest tests\test_auth.py -v
 ```
 
-Production assets will be output to `FRONTEND/dist/` with gzip compression and code splitting.
+## API Reference
 
----
-
-## License
-
-Proprietary — All rights reserved. Designed and developed by **ROOP**.
+| Method | Endpoint | Purpose | Auth |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Service health status | No |
+| `POST` | `/api/auth/signup` | Register user, profile, and default settings | No |
+| `POST` | `/api/auth/login` | Authenticate credentials and issue JWT | No |
+| `GET` | `/api/auth/me` | Return authenticated user profile | Bearer |
+| `POST` | `/api/auth/change-password` | Verify current password and update hash | Bearer |
+| `POST` | `/api/chat/` | Submit chat message and persist reply | Bearer (Owner) |
+| `GET` | `/api/chat/history/{user_id}` | List user conversation records | Bearer (Owner) |
+| `DELETE` | `/api/chat/{chat_id}` | Delete an owned conversation record | Bearer (Owner) |
+| `GET` | `/api/history/{user_id}` | Retrieve conversation history | Bearer (Owner) |
+| `DELETE` | `/api/history/{chat_id}` | Delete single history record | Bearer (Owner) |
+| `DELETE` | `/api/history/user/{user_id}` | Clear all user chat history | Bearer (Owner) |
+| `POST` | `/api/upload/?user_id={id}` | Upload and index `.pdf`, `.docx`, or `.txt` | Bearer (Owner) |
+| `GET` | `/api/upload/{user_id}` | List uploaded files for user | Bearer (Owner) |
+| `DELETE` | `/api/upload/{file_id}` | Delete file, metadata, and vectors | Bearer (Owner) |
+| `GET` | `/api/profile/{user_id}` | Read user profile | Bearer (Owner) |
+| `PUT` | `/api/profile/{user_id}` | Update user profile | Bearer (Owner) |
+| `GET` | `/api/settings/{user_id}` | Read user workspace preferences | Bearer (Owner) |
+| `PUT` | `/api/settings/{user_id}` | Update workspace preferences | Bearer (Owner) |
+| `GET` | `/admin/dashboard` | System-wide aggregate metrics | Admin |
+| `GET` | `/admin/users` | List users without password hashes | Admin |

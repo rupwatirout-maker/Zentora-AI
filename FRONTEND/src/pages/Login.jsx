@@ -32,8 +32,12 @@ export default function Login() {
       await login({ email: email.trim(), password });
       navigate(from, { replace: true });
     } catch (err) {
+      const detail = err.response?.data?.detail;
+      const formattedDetail = Array.isArray(detail)
+        ? detail.map((item) => item?.msg || "Invalid input.").join(" ")
+        : detail;
       setError(
-        err.response?.data?.detail ||
+        formattedDetail ||
           err.message ||
           "Invalid credentials. Please verify your email and password."
       );

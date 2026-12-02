@@ -27,13 +27,27 @@ export default function Signup() {
       return;
     }
 
+    // Validate username length before submitting
+    if (username.trim().length < 3) {
+      setError("Username must be at least 3 characters long.");
+      return;
+    }
+
+    // Validate password confirmation match
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    // Validate minimum password length to match backend rules
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    // Enforce maximum password length supported by bcrypt
+    if (password.length > 72) {
+      setError("Password cannot exceed 72 characters.");
       return;
     }
 
@@ -46,8 +60,12 @@ export default function Signup() {
       });
       navigate("/login", { replace: true });
     } catch (err) {
+      const detail = err.response?.data?.detail;
+      const formattedDetail = Array.isArray(detail)
+        ? detail.map((item) => item?.msg || "Invalid input.").join(" ")
+        : detail;
       setError(
-        err.response?.data?.detail ||
+        formattedDetail ||
           err.message ||
           "Registration failed. Please try again."
       );
