@@ -10,15 +10,16 @@ function ChatContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { messages, loading, newChat, sendMessage } = useChatContext();
 
+  // Reset active thread and collapse mobile drawer
   const handleNewChat = () => {
     newChat();
     setSidebarOpen(false);
   };
 
   return (
-    <div className="flex h-screen w-screen bg-[#030712] text-white overflow-hidden">
+    <div className="flex h-screen w-full max-w-full bg-[#030712] text-white overflow-hidden">
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex h-full shrink-0">
+      <div className="hidden md:flex h-full shrink-0 min-w-0">
         <ChatSidebar onNewChat={handleNewChat} onClose={() => setSidebarOpen(false)} />
       </div>
 
@@ -29,14 +30,14 @@ function ChatContent() {
             className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setSidebarOpen(false)}
           />
-          <div className="relative z-10 w-72 h-full">
+          <div className="relative z-10 w-72 max-w-[85vw] h-full min-w-0">
             <ChatSidebar onNewChat={handleNewChat} onClose={() => setSidebarOpen(false)} />
           </div>
         </div>
       )}
 
       {/* Main Workspace Area */}
-      <div className="flex-1 flex flex-col h-full min-w-0 bg-[#030712]">
+      <div className="flex-1 flex flex-col h-full min-w-0 w-full bg-[#030712] overflow-hidden">
         <ChatHeader
           onOpenSidebar={() => setSidebarOpen(true)}
           sidebarOpen={sidebarOpen}

@@ -49,18 +49,18 @@ export default function ChatSidebar({ onNewChat, onClose }) {
   const displayEmail = user?.email || "user@zentora.ai";
 
   return (
-    <aside className="w-64 sm:w-72 h-full bg-[#030712] border-r border-white/10 flex flex-col justify-between z-40 select-none">
+    <aside className="w-64 sm:w-72 max-w-full h-full min-w-0 bg-[#030712] border-r border-white/10 flex flex-col justify-between z-40 select-none overflow-hidden">
       {/* Top Section */}
-      <div className="p-4 flex-1 min-h-0 flex flex-col gap-4">
+      <div className="p-4 flex-1 min-h-0 min-w-0 flex flex-col gap-4">
         {/* Brand header with Z logo */}
-        <div className="flex items-center justify-between shrink-0">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-[1.5px] shadow-[0_0_12px_rgba(168,85,247,0.4)]">
+        <div className="flex items-center justify-between gap-2 min-w-0 shrink-0">
+          <Link to="/" className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-[1.5px] shadow-[0_0_12px_rgba(168,85,247,0.4)] shrink-0">
               <div className="w-full h-full rounded-full bg-[#090d1a] flex items-center justify-center font-bold text-xs text-white">
                 z
               </div>
             </div>
-            <span className="font-semibold text-sm tracking-tight text-white">
+            <span className="font-semibold text-sm tracking-tight text-white truncate">
               Zentora AI
             </span>
           </Link>

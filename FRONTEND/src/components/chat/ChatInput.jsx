@@ -134,8 +134,8 @@ export default function ChatInput() {
   };
 
   return (
-    <div className="p-4 sm:p-6 bg-[#030712] border-t border-white/5">
-      <div className="max-w-4xl mx-auto">
+    <div className="w-full min-w-0 p-4 sm:p-6 bg-[#030712] border-t border-white/5 shrink-0">
+      <div className="max-w-4xl w-full min-w-0 mx-auto">
         {inputNotice && (
           <div className="mb-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-300">
             {inputNotice}
@@ -144,7 +144,7 @@ export default function ChatInput() {
 
         <form
           onSubmit={handleSubmit}
-          className="relative flex items-center gap-1 bg-[#090d1a] border border-white/10 focus-within:border-purple-500/50 rounded-2xl p-2 shadow-2xl transition"
+          className="relative w-full min-w-0 flex items-center gap-1 bg-[#090d1a] border border-white/10 focus-within:border-purple-500/50 rounded-2xl p-2 shadow-2xl transition"
         >
           {/* File Upload Attachment Button */}
           <input
@@ -185,7 +185,7 @@ export default function ChatInput() {
                 ? "Uploading and indexing document..."
                 : "Message Zentora AI..."
             }
-            className="flex-1 bg-transparent border-none text-white text-xs sm:text-sm px-2 py-2 outline-none resize-none placeholder:text-slate-500 max-h-32"
+            className="flex-1 min-w-0 bg-transparent border-none text-white text-xs sm:text-sm px-2 py-2 outline-none resize-none placeholder:text-slate-500 max-h-32"
           />
 
           {/* Voice Dictation Button */}

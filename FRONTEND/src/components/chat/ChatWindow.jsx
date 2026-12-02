@@ -25,9 +25,9 @@ export default function ChatWindow({ messages, loading, onSuggestion }) {
   ];
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 flex flex-col space-y-6">
+    <div className="flex-1 w-full min-w-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-6 flex flex-col space-y-6">
       {messages.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center max-w-xl mx-auto text-center py-12">
+        <div className="flex-1 w-full min-w-0 flex flex-col items-center justify-center max-w-xl mx-auto text-center py-12">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 p-[1.5px] shadow-[0_0_30px_rgba(168,85,247,0.4)] mb-4">
             <div className="w-full h-full rounded-2xl bg-[#030712] flex items-center justify-center font-serif italic text-2xl font-bold text-white">
               Z
@@ -64,7 +64,7 @@ export default function ChatWindow({ messages, loading, onSuggestion }) {
           </div>
         </div>
       ) : (
-        <div className="max-w-4xl w-full mx-auto space-y-6">
+        <div className="max-w-4xl w-full min-w-0 mx-auto space-y-6">
           <AnimatePresence initial={false}>
             {messages.map((message) => {
               const isUser = message.role === "user";
@@ -75,7 +75,7 @@ export default function ChatWindow({ messages, loading, onSuggestion }) {
                   initial={{ opacity: 0, y: 10, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: 0.25 }}
-                  className={`flex items-start gap-3 ${
+                  className={`flex items-start gap-3 min-w-0 ${
                     isUser ? "justify-end" : "justify-start"
                   }`}
                 >
@@ -90,7 +90,7 @@ export default function ChatWindow({ messages, loading, onSuggestion }) {
 
                   {/* Message Bubble */}
                   <div
-                    className={`max-w-[85%] sm:max-w-2xl px-4 py-3 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                    className={`min-w-0 max-w-[85%] sm:max-w-2xl px-4 py-3 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words ${
                       isUser
                         ? "bg-gradient-to-r from-[#3b82f6] to-[#8b5cf6] text-white rounded-tr-xs shadow-md shadow-purple-900/20"
                         : message.isError

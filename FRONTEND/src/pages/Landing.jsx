@@ -59,70 +59,73 @@ export default function Landing() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#030712] text-white overflow-x-hidden selection:bg-purple-500/30 selection:text-white">
-      {/* ====================================================================
-          TOP NAVIGATION BAR
-          ==================================================================== */}
+    <div className="relative w-full max-w-full min-h-screen bg-[#030712] text-white overflow-x-hidden selection:bg-purple-500/30 selection:text-white">
+      {/* Top Navigation Bar */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 sm:px-12 py-4 flex items-center justify-between ${
+        className={`fixed top-0 left-0 right-0 z-50 w-full max-w-full transition-all duration-300 px-4 sm:px-8 lg:px-12 py-4 ${
           scrolled
             ? "bg-[#030712]/80 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/40"
             : "bg-transparent"
         }`}
       >
-        {/* Brand Logo: Zentora AI */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <span className="font-serif italic text-2xl md:text-3xl font-bold tracking-tight text-white group-hover:text-purple-300 transition-colors">
-            Zentora AI
-          </span>
-          <span className="text-[10px] font-mono tracking-widest uppercase text-slate-500 border border-white/10 px-2 py-0.5 rounded-full ml-1 hidden sm:inline-block">
-            Powered by ROOP
-          </span>
-        </Link>
-
-        {/* Center Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 text-sm text-slate-300">
-          <a
-            href="#features"
-            className="hover:text-white transition-colors duration-200"
-          >
-            Features
-          </a>
-          <a
-            href="#workspace"
-            className="hover:text-white transition-colors duration-200"
-          >
-            Workspace
-          </a>
-          <a
-            href="#about"
-            className="hover:text-white transition-colors duration-200"
-          >
-            About
-          </a>
-        </nav>
-
-        {/* Auth CTA Actions */}
-        <div className="flex items-center gap-5">
-          <Link
-            to="/login"
-            className="text-sm font-medium text-slate-300 hover:text-white transition-colors"
-          >
-            Sign In
+        <div className="max-w-7xl mx-auto w-full min-w-0 flex items-center justify-between gap-4">
+          {/* Brand Logo: Zentora AI */}
+          <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0 group">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-[1.5px] shadow-[0_0_12px_rgba(168,85,247,0.4)] shrink-0">
+              <div className="w-full h-full rounded-full bg-[#090d1a] flex items-center justify-center font-bold text-xs text-white">
+                z
+              </div>
+            </div>
+            <span className="font-serif italic text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-white group-hover:text-purple-300 transition-colors truncate">
+              Zentora AI
+            </span>
+            <span className="text-[10px] font-mono tracking-widest uppercase text-slate-500 border border-white/10 px-2 py-0.5 rounded-full ml-1 hidden lg:inline-block shrink-0">
+              Powered by ROOP
+            </span>
           </Link>
-          <Link
-            to="/signup"
-            className="px-5 py-2 rounded-full bg-white text-slate-950 text-sm font-semibold hover:bg-slate-100 transition shadow-md hover:shadow-white/20 active:scale-95"
-          >
-            Sign Up
-          </Link>
+
+          {/* Center Navigation Links */}
+          <nav className="hidden md:flex items-center gap-8 text-sm text-slate-300 shrink-0">
+            <a
+              href="#features"
+              className="hover:text-white transition-colors duration-200"
+            >
+              Features
+            </a>
+            <Link
+              to="/chat"
+              className="hover:text-white transition-colors duration-200"
+            >
+              Workspace
+            </Link>
+            <Link
+              to="/history"
+              className="hover:text-white transition-colors duration-200"
+            >
+              History
+            </Link>
+          </nav>
+
+          {/* Auth CTA Actions */}
+          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+            <Link
+              to="/login"
+              className="text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap"
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/signup"
+              className="px-4 sm:px-5 py-2 rounded-full bg-white text-slate-950 text-xs sm:text-sm font-semibold hover:bg-slate-100 transition shadow-md hover:shadow-white/20 active:scale-95 whitespace-nowrap"
+            >
+              Sign Up
+            </Link>
+          </div>
         </div>
       </header>
 
-      {/* ====================================================================
-          HERO SECTION WITH GHOSTFIBERS BACKGROUND & COSMIC ORB
-          ==================================================================== */}
-      <section className="relative min-h-screen flex flex-col justify-center items-center pt-28 pb-16 px-4">
+      {/* Hero Section with WebGL2 Background and Cosmic Orb */}
+      <section className="relative w-full max-w-full min-h-screen flex flex-col justify-center items-center pt-28 pb-16 px-4 overflow-x-hidden">
         {/* WebGL2 GhostFibers Background */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-auto">
           <GhostFibers
@@ -168,16 +171,16 @@ export default function Landing() {
         <div className="absolute inset-0 z-0 bg-radial from-transparent via-[#030712]/60 to-[#030712] pointer-events-none" />
 
         {/* Hero Content */}
-        <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
+        <div className="relative z-10 w-full max-w-4xl min-w-0 mx-auto text-center flex flex-col items-center px-2">
           {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-[11px] font-mono tracking-widest text-slate-300 uppercase mb-8 shadow-inner"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-[10px] sm:text-[11px] font-mono tracking-widest text-slate-300 uppercase mb-8 shadow-inner max-w-full"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            INTELLIGENT AI WORKSPACE · POWERED BY ROOP
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
+            <span className="truncate">INTELLIGENT AI WORKSPACE · POWERED BY ROOP</span>
           </motion.div>
 
           {/* Futuristic 3D Cosmic Orb & Ring Graphic with Z Monogram */}
@@ -215,7 +218,7 @@ export default function Landing() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="font-serif italic text-6xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white mb-3"
+            className="font-serif italic text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white mb-3 break-words"
           >
             Zentora AI
           </motion.h1>

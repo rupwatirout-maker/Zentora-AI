@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock3, MessageSquare, Trash2, ArrowLeft, Plus } from "lucide-react";
+import {
+  Clock3,
+  MessageSquare,
+  Trash2,
+  Home,
+  Plus,
+  Settings,
+} from "lucide-react";
 import useAuth from "../hooks/useAuth";
 
 export default function History() {
@@ -62,39 +69,53 @@ export default function History() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white flex flex-col font-sans">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#030712] text-white flex flex-col font-sans">
       {/* Top Header */}
-      <header className="h-16 border-b border-white/10 bg-[#030712]/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center gap-4">
-          <Link
-            to="/chat"
-            className="flex items-center gap-2 text-xs font-medium text-slate-400 hover:text-white transition-colors py-1.5 px-3 rounded-lg hover:bg-white/5"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Workspace</span>
-          </Link>
-          <div className="h-4 w-[1px] bg-white/10" />
-          <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-[10px] font-bold text-white">
-              z
+      <header className="w-full min-w-0 h-14 sm:h-16 border-b border-white/10 bg-[#030712]/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0 group">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-[1px] shadow-[0_0_10px_rgba(168,85,247,0.4)] shrink-0">
+              <div className="w-full h-full rounded-full bg-[#090d1a] flex items-center justify-center font-bold text-[10px] text-white">
+                z
+              </div>
             </div>
-            <span className="text-xs font-semibold tracking-wider uppercase text-slate-400">
-              Conversation Archives
+            <span className="text-xs sm:text-sm font-semibold text-white group-hover:text-purple-300 transition-colors truncate">
+              Zentora AI
             </span>
-          </div>
+          </Link>
+          <div className="h-4 w-[1px] bg-white/10 hidden sm:block shrink-0" />
+          <span className="text-xs font-semibold tracking-wider uppercase text-slate-400 hidden sm:inline truncate">
+            Conversation Archives
+          </span>
         </div>
 
-        <Link
-          to="/chat"
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-semibold hover:opacity-90 transition shadow-md shadow-purple-900/30"
-        >
-          <Plus size={14} />
-          <span>New Chat</span>
-        </Link>
+        <nav className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/5 transition"
+          >
+            <Home size={14} />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
+          <Link
+            to="/settings"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/5 transition"
+          >
+            <Settings size={14} />
+            <span className="hidden sm:inline">Settings</span>
+          </Link>
+          <Link
+            to="/chat"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-semibold hover:opacity-90 transition shadow-md shadow-purple-900/30 whitespace-nowrap"
+          >
+            <Plus size={14} />
+            <span>Workspace</span>
+          </Link>
+        </nav>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-10">
+      <main className="flex-1 max-w-4xl w-full min-w-0 mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8">
           <div className="mb-2 flex items-center gap-2">
             <Clock3 size={16} className="text-purple-400" />
